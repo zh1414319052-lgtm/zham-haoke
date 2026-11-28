@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">极简世界时钟</string>
+    <string name="widget_multi_label">世界时钟列表</string>
+    <string name="widget_multi_description">在桌面同时查看多个城市实时时间</string>
+    <string name="widget_single_label">单城市极简时钟</string>
+    <string name="widget_single_description">紧凑 1×1 或 2×1 小组件，专注显示单个指定城市</string>
+
+    <string name="tab_clocks">时钟</string>
+    <string name="tab_convert">换算</string>
+    <string name="title_world_clock">世界时钟</string>
+    <string name="title_convert">时区换算</string>
+    <string name="title_settings">设置</string>
+
+    <string name="cd_settings">打开设置</string>
+    <string name="cd_back">返回</string>
+    <string name="cd_clear_search">清空搜索</string>
+    <string name="cd_drag_reorder">拖动排序 %1$s</string>
+    <string name="cd_delete_city">删除 %1$s</string>
+    <string name="cd_restore_default_name">恢复默认名称</string>
+    <string name="cd_follow_theme">跟随主题</string>
+    <string name="cd_custom_color">自定义颜色</string>
+    <string name="cd_daytime">白天</string>
+    <string name="cd_nighttime">夜间</string>
+
+    <string name="action_add_city">添加城市</string>
+    <string name="action_save">保存</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_ok">确定</string>
+    <string name="action_close">关闭</string>
+    <string name="action_undo">撤销</string>
+    <string name="action_now">现在</string>
+    <string name="action_restore">恢复</string>
+    <string name="action_remove">移除</string>
+    <string name="converter_tag_live">实时</string>
+    <string name="converter_tag_pinned">已设定时间</string>
+
+    <string name="empty_clocks_title">还没有添加城市</string>
+    <string name="empty_clocks_subtitle">添加全球任意城市，随时查看当地时间并快速换算时差。</string>
+    <string name="snackbar_city_removed">已移除 %1$s</string>
+
+    <string name="picker_title">添加城市</string>
+    <string name="picker_single_widget_title">选择小组件城市</string>
+    <string name="picker_search_hint">搜索城市、国家、时区或 UTC+8</string>
+    <string name="picker_popular_section">热门城市</string>
+    <string name="picker_all_zones_section">全部时区</string>
+    <string name="picker_search_results">搜索结果</string>
+    <string name="picker_added_badge">已添加</string>
+    <string name="picker_no_results">未找到匹配的城市或时区</string>
+
+    <string name="rename_city_title">重命名城市</string>
+    <string name="rename_city_label">显示名称</string>
+
+    <string name="converter_empty_hint">请先在“时钟”页面添加至少一个城市。</string>
+    <string name="converter_tap_date_hint">点击切换日期</string>
+    <string name="converter_set_time">设置时间</string>
+    <string name="converter_tap_time_hint">点击设置时间</string>
+    <string name="converter_time_picker_title">设置时间</string>
+    <string name="converter_custom_time_pinned">已设定时间（可拖动滑块微调）</string>
+    <string name="converter_switch_to_keyboard">切换到键盘输入</string>
+    <string name="converter_switch_to_clock">切换到表盘选择</string>
+    <string name="converter_source_label">源城市</string>
+    <string name="converter_target_label">目标城市</string>
+    <string name="converter_source_prefix">基准时间 · %1$s</string>
+    <string name="converter_result_prefix">换算结果 · %1$s</string>
+    <string name="converter_pick_source_title">选择源城市</string>
+    <string name="converter_pick_target_title">选择目标城市</string>
+    <string name="cd_swap_cities">互换源城市与目标城市</string>
+    <string name="cd_copy_conversion">复制换算结果</string>
+    <string name="converter_copied_toast">已复制：%1$s</string>
+    <string name="converter_all_saved_cities">已添加城市同步对照</string>
+    <string name="converter_badge_source">源</string>
+    <string name="converter_badge_target">目标</string>
+    <string name="converter_same_time">无时差</string>
+    <string name="converter_tap_city_hint">点击下方任意城市设为源城市</string>
+    <string name="converter_now_live">现在（实时）</string>
+    <string name="converter_day_plus">+%1$d天</string>
+    <string name="converter_day_minus">%1$d天</string>
+    <string name="converter_offset_hours_minutes">%1$s%2$d小时%3$d分</string>
+    <string name="converter_offset_hours_only">%1$s%2$d小时</string>
+    <string name="converter_offset_minutes_only">%1$s%2$d分钟</string>
+
+    <string name="relative_today">今天</string>
+    <string name="relative_tomorrow">明天</string>
+    <string name="relative_yesterday">昨天</string>
+    <string name="relative_local">本地</string>
+    <string name="relative_hours_diff">%1$s%2$s小时</string>
+
+    <string name="settings_section_display">显示与时间格式</string>
+    <string name="settings_show_flags">显示旗帜图标</string>
+    <string name="settings_show_flags_subtitle">在城市名称旁显示对应国家或地区旗帜</string>
+    <string name="settings_time_format">时间格式</string>
+    <string name="settings_preset">预设格式</string>
+    <string name="settings_custom">自定义</string>
+    <string name="settings_custom_ellipsis">自定义…</string>
+    <string name="settings_custom_pattern">自定义格式模板</string>
+    <string name="settings_custom_preview">预览：%1$s</string>
+    <string name="settings_invalid_pattern">格式无效，已保留上一个有效格式</string>
+
+    <string name="settings_section_appearance">主题外观</string>
+    <string name="settings_theme">主题模式</string>
+    <string name="theme_system">跟随系统</string>
+    <string name="theme_light">浅色</string>
+    <string name="theme_dark">深色</string>
+    <string name="settings_pure_black">纯黑背景</string>
+    <string name="settings_pure_black_subtitle">深色模式下使用 AMOLED 纯黑背景</string>
+    <string name="settings_accent">强调色</string>
+    <string name="settings_hex_label">十六进制色值</string>
+    <string name="settings_hex_invalid">请输入 6 位十六进制色值（如 5C6BC0）</string>
+
+    <string name="settings_section_widget">桌面小组件</string>
+    <string name="settings_widget_bg_color">背景颜色</string>
+    <string name="settings_widget_bg_transparency">背景透明度</string>
+    <string name="settings_widget_frost">磨砂玻璃质感</string>
+    <string name="settings_widget_frost_subtitle">玻璃边框、高光与细粒质感，配合透明度效果更佳。</string>
+    <string name="settings_widget_city_names">城市名称颜色</string>
+    <string name="settings_widget_times">时间文字颜色</string>
+    <string name="widget_color_auto">自动</string>
+    <string name="widget_color_white">白色</string>
+    <string name="widget_color_black">黑色</string>
+    <string name="widget_color_accent">强调色</string>
+    <string name="widget_empty_hint">点击添加城市</string>
+    <string name="widget_single_unconfigured">点击选择城市</string>
+
+    <string name="settings_section_about">关于与重置</string>
+    <string name="about_community_subtitle">基于 Zham（原作者 @haykh）开源项目 · 社区体验优化版本</string>
+    <string name="about_version">版本 %1$s</string>
+    <string name="about_haoke_tools">浩科工具站</string>
+    <string name="about_haoke_tools_subtitle">https://haoke.org</string>
+    <string name="about_upstream_github">上游开源项目（GitHub）</string>
+    <string name="about_upstream_github_subtitle">github.com/haykh/zham</string>
+    <string name="about_license">开源许可证（GPL-3.0）</string>
+    <string name="about_open_link_failed">未找到可打开链接的浏览器应用</string>
+    <string name="settings_restore_defaults">恢复默认设置</string>
+
+    <string name="restore_dialog_title">恢复默认设置？</string>
+    <string name="restore_dialog_message">主题、强调色、时间格式、旗帜显示和小组件外观将恢复默认，所有城市也会恢复默认名称。已添加的城市和排序会被保留。</string>
+    <string name="license_dialog_title">开源许可证</string>
+
+    <string name="date_pattern_converter">M月d日 EEE</string>
+</resources>

@@ -1,4 +1,141 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name">Zham</string>
+    <string name="app_name">Zham</string>
+    <string name="widget_multi_label">World Clock</string>
+    <string name="widget_multi_description">Track multiple world cities at a glance</string>
+    <string name="widget_single_label">Single City Clock</string>
+    <string name="widget_single_description">Compact 1×1 or 2×1 clock for one chosen city</string>
+
+    <string name="tab_clocks">Clocks</string>
+    <string name="tab_convert">Convert</string>
+    <string name="title_world_clock">World Clock</string>
+    <string name="title_convert">Time Converter</string>
+    <string name="title_settings">Settings</string>
+
+    <string name="cd_settings">Settings</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="cd_drag_reorder">Drag to reorder %1$s</string>
+    <string name="cd_delete_city">Delete %1$s</string>
+    <string name="cd_restore_default_name">Restore default name</string>
+    <string name="cd_follow_theme">Follow theme</string>
+    <string name="cd_custom_color">Custom color</string>
+    <string name="cd_daytime">Daytime</string>
+    <string name="cd_nighttime">Nighttime</string>
+
+    <string name="action_add_city">Add city</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_ok">OK</string>
+    <string name="action_close">Close</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_now">Now</string>
+    <string name="action_restore">Restore</string>
+    <string name="action_remove">Remove</string>
+    <string name="converter_tag_live">Live</string>
+    <string name="converter_tag_pinned">Custom time</string>
+
+    <string name="empty_clocks_title">No cities yet</string>
+    <string name="empty_clocks_subtitle">Add cities around the world to track live time and compare time zones.</string>
+    <string name="snackbar_city_removed">Removed %1$s</string>
+
+    <string name="picker_title">Add city</string>
+    <string name="picker_single_widget_title">Choose widget city</string>
+    <string name="picker_search_hint">Search city, country, zone or UTC+8</string>
+    <string name="picker_popular_section">Popular cities</string>
+    <string name="picker_all_zones_section">All time zones</string>
+    <string name="picker_search_results">Search results</string>
+    <string name="picker_added_badge">Added</string>
+    <string name="picker_no_results">No matching cities or time zones found.</string>
+
+    <string name="rename_city_title">Rename city</string>
+    <string name="rename_city_label">Display name</string>
+
+    <string name="converter_empty_hint">Add a city on the Clocks tab first.</string>
+    <string name="converter_tap_date_hint">Tap date to pick</string>
+    <string name="converter_set_time">Set time</string>
+    <string name="converter_tap_time_hint">Tap time to set</string>
+    <string name="converter_time_picker_title">Set time</string>
+    <string name="converter_custom_time_pinned">Custom time (drag slider to adjust)</string>
+    <string name="converter_switch_to_keyboard">Switch to text input</string>
+    <string name="converter_switch_to_clock">Switch to clock dial</string>
+    <string name="converter_source_label">From</string>
+    <string name="converter_target_label">To</string>
+    <string name="converter_source_prefix">From · %1$s</string>
+    <string name="converter_result_prefix">Converted · %1$s</string>
+    <string name="converter_pick_source_title">Choose source city</string>
+    <string name="converter_pick_target_title">Choose target city</string>
+    <string name="cd_swap_cities">Swap source and target cities</string>
+    <string name="cd_copy_conversion">Copy conversion result</string>
+    <string name="converter_copied_toast">Copied: %1$s</string>
+    <string name="converter_all_saved_cities">Saved cities</string>
+    <string name="converter_badge_source">From</string>
+    <string name="converter_badge_target">To</string>
+    <string name="converter_same_time">Same time</string>
+    <string name="converter_tap_city_hint">Tap a saved city to set as source</string>
+    <string name="converter_now_live">Now (live)</string>
+    <string name="converter_day_plus">+%1$dd</string>
+    <string name="converter_day_minus">%1$dd</string>
+    <string name="converter_offset_hours_minutes">%1$s%2$dh %3$dm</string>
+    <string name="converter_offset_hours_only">%1$s%2$dh</string>
+    <string name="converter_offset_minutes_only">%1$s%2$dm</string>
+
+    <string name="relative_today">Today</string>
+    <string name="relative_tomorrow">Tomorrow</string>
+    <string name="relative_yesterday">Yesterday</string>
+    <string name="relative_local">Local</string>
+    <string name="relative_hours_diff">%1$s%2$sh</string>
+
+    <string name="settings_section_display">Display &amp; Format</string>
+    <string name="settings_show_flags">Show flags</string>
+    <string name="settings_show_flags_subtitle">Display country or region flags beside city names</string>
+    <string name="settings_time_format">Time format</string>
+    <string name="settings_preset">Preset</string>
+    <string name="settings_custom">Custom</string>
+    <string name="settings_custom_ellipsis">Custom…</string>
+    <string name="settings_custom_pattern">Custom pattern</string>
+    <string name="settings_custom_preview">Preview: %1$s</string>
+    <string name="settings_invalid_pattern">Invalid pattern — previous format kept</string>
+
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_pure_black">Pure black</string>
+    <string name="settings_pure_black_subtitle">AMOLED black background in dark mode</string>
+    <string name="settings_accent">Accent</string>
+    <string name="settings_hex_label">Hex</string>
+    <string name="settings_hex_invalid">Enter 6 hex digits (e.g. 5C6BC0)</string>
+
+    <string name="settings_section_widget">Home-Screen Widget</string>
+    <string name="settings_widget_bg_color">Background color</string>
+    <string name="settings_widget_bg_transparency">Background transparency</string>
+    <string name="settings_widget_frost">Frosted glass</string>
+    <string name="settings_widget_frost_subtitle">Glass rim, sheen and grain. Best with some transparency.</string>
+    <string name="settings_widget_city_names">City names</string>
+    <string name="settings_widget_times">Times</string>
+    <string name="widget_color_auto">Auto</string>
+    <string name="widget_color_white">White</string>
+    <string name="widget_color_black">Black</string>
+    <string name="widget_color_accent">Accent</string>
+    <string name="widget_empty_hint">Tap to add cities</string>
+    <string name="widget_single_unconfigured">Tap to pick city</string>
+
+    <string name="settings_section_about">About &amp; Reset</string>
+    <string name="about_community_subtitle">Community-enhanced build based on Zham (by @haykh)</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_haoke_tools">Haoke Tools</string>
+    <string name="about_haoke_tools_subtitle">https://haoke.org</string>
+    <string name="about_upstream_github">Upstream project (GitHub)</string>
+    <string name="about_upstream_github_subtitle">github.com/haykh/zham</string>
+    <string name="about_license">License (GPL-3.0)</string>
+    <string name="about_open_link_failed">No browser app available to open link</string>
+    <string name="settings_restore_defaults">Restore defaults</string>
+
+    <string name="restore_dialog_title">Restore defaults?</string>
+    <string name="restore_dialog_message">Theme, accent, time format, flags and widget appearance go back to their defaults, and every city gets its default name back. Your cities and their order are kept.</string>
+    <string name="license_dialog_title">License</string>
+
+    <string name="date_pattern_converter">EEE, MMM d</string>
 </resources>

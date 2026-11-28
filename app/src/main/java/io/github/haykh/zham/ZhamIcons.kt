@@ -48,6 +48,62 @@ object ZhamIcons {
 
     val ChevronDown = lineIcon("ChevronDown", "M6 9l6 6 6-6")
 
+    val ArrowBack = lineIcon("ArrowBack", "M19 12H5", "M11.5 5.5L5 12l6.5 6.5")
+
+    val Close = lineIcon("Close", "M18 6L6 18", "M6 6l12 12")
+
+    val Search =
+        lineIcon(
+            "Search",
+            "M17.5 11a6.5 6.5 0 1 1 -13 0a6.5 6.5 0 1 1 13 0",
+            "M19.5 19.5l-3.8-3.8",
+        )
+
+    val Calendar =
+        lineIcon(
+            "Calendar",
+            "M5 6.5h14a1.5 1.5 0 0 1 1.5 1.5v11a1.5 1.5 0 0 1 -1.5 1.5H5a1.5 1.5 0 0 1 -1.5 -1.5V8A1.5 1.5 0 0 1 5 6.5z",
+            "M8 3.5v3",
+            "M16 3.5v3",
+            "M3.5 10.5h17",
+        )
+
+    val Keyboard =
+        lineIcon(
+            "Keyboard",
+            "M4 6.5h16a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1 -1.5 1.5H4a1.5 1.5 0 0 1 -1.5 -1.5V8A1.5 1.5 0 0 1 4 6.5z",
+            "M6.5 10.5h1",
+            "M10 10.5h1",
+            "M13.5 10.5h1",
+            "M17 10.5h1",
+            "M8 14h8",
+        )
+
+    val Copy =
+        lineIcon(
+            "Copy",
+            "M9 9.5h9a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1 -1.5 1.5H9a1.5 1.5 0 0 1 -1.5 -1.5V11A1.5 1.5 0 0 1 9 9.5z",
+            "M6 14.5H5a1.5 1.5 0 0 1 -1.5 -1.5V5A1.5 1.5 0 0 1 5 3.5h8.5A1.5 1.5 0 0 1 15 5v1.5",
+        )
+
+    val OpenExternal =
+        lineIcon(
+            "OpenExternal",
+            "M14 4.5h5.5V10",
+            "M19.5 4.5L11 13",
+            "M17.5 13.5v4.5a1.5 1.5 0 0 1 -1.5 1.5H6a1.5 1.5 0 0 1 -1.5 -1.5V8A1.5 1.5 0 0 1 6 6.5h4.5",
+        )
+
+    val Info =
+        lineIcon(
+            "Info",
+            circle(9f),
+            "M12 11v5",
+            "M12 8h0.01",
+        )
+
+    val Check = lineIcon("Check", "M5 12.5l4.5 4.5L19 7.5")
+
     val ThemeSystem = lineIcon("ThemeSystem", circle(9f), filled = listOf("M12 3a9 9 0 0 1 0 18z"))
 
     val ThemeLight =

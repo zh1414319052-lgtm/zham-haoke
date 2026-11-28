@@ -7,8 +7,6 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:theme="@style/Theme.WorldClock">
 
-        <!-- singleTask: tapping the widget (via Glance's trampoline activity) brings the
-             running app forward instead of stacking another copy on the back stack. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -19,8 +17,18 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".SingleCityWidgetConfigActivity"
+            android:exported="true"
+            android:label="@string/picker_single_widget_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
         <receiver
             android:name=".WorldClockWidgetReceiver"
+            android:label="@string/widget_multi_label"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -28,6 +36,18 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/world_clock_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".SingleCityWidgetReceiver"
+            android:label="@string/widget_single_label"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/single_city_widget_info" />
         </receiver>
     </application>
 </manifest>

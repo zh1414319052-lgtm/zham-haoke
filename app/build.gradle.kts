@@ -8,18 +8,19 @@ plugins {
 android {
     namespace = "io.github.haykh.zham"
     compileSdk = 35
-    buildToolsVersion = "35.0.0" // match the version provided by the Nix SDK (store is read-only)
+    buildToolsVersion = "35.0.0"
 
     defaultConfig {
-        applicationId = "io.github.haykh.zham"
+        applicationId = "io.github.haykh.zham.haoke"
         minSdk = 26 // API 26+ gives us java.time with no desugaring
         targetSdk = 35
-        versionCode = 5
-        versionName = "1.2.0"
+        versionCode = 10
+        versionName = "1.2.0-haoke.1"
     }
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     compileOptions {
@@ -50,6 +51,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Isolated QA package identity so test builds never collide with official or formal installs.
+            applicationIdSuffix = ".qa"
+            versionNameSuffix = "-qa"
+        }
         release {
             isMinifyEnabled = false
             signingConfig = signingConfigs.findByName("release")
@@ -83,6 +89,9 @@ dependencies {
     // HSV color wheel for the custom accent picker
     implementation("com.github.skydoves:colorpicker-compose:1.1.2")
 
-    // Navigation (bottom-nav tabs)
+    // Navigation (bottom-nav tabs & settings route)
     implementation("androidx.navigation:navigation-compose:2.8.5")
+
+    // JVM unit tests
+    testImplementation("junit:junit:4.13.2")
 }

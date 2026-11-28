@@ -17,12 +17,14 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 // One DataStore instance for the whole app, attached to the application Context.
-// `by preferencesDataStore(...)` is a property delegate: it lazily creates and
-// then always returns the same DataStore, backed by a file called settings.preferences_pb.
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
-/** The typed keys we read/write. Like the string keys you'd use in localStorage,
- *  but each one carries its value type so reads/writes are type-checked. */
+internal val SettingsJson =
+    Json {
+        ignoreUnknownKeys = true
+        coerceInputValues = true
+    }
+
 private object Keys {
     val CITIES = stringPreferencesKey("cities_json")
     val TIME_FORMAT = stringPreferencesKey("time_format")
@@ -35,6 +37,7 @@ private object Keys {
     val WIDGET_FROST = floatPreferencesKey("widget_frost")
     val WIDGET_LABEL_COLOR = stringPreferencesKey("widget_label_color")
     val WIDGET_TIME_COLOR = stringPreferencesKey("widget_time_color")
+    val SINGLE_WIDGET_CITIES = stringPreferencesKey("single_widget_cities_json")
 }
 
 private inline fun <reified E : Enum<E>> enumOrDefault(
@@ -42,10 +45,34 @@ private inline fun <reified E : Enum<E>> enumOrDefault(
     default: E,
 ): E = name?.let { runCatching { enumValueOf<E>(it) }.getOrNull() } ?: default
 
-// Decoding lives here, once, so the app and the widget always agree on defaults.
-private fun Preferences.cities(): List<City> = this[Keys.CITIES]?.let { Json.decodeFromString(it) } ?: Clocks.cities
+internal fun decodeCitiesSafely(rawJson: String?): List<City> {
+    if (rawJson == null) return Clocks.cities
+    return runCatching {
+        SettingsJson
+            .decodeFromString<List<City>>(rawJson)
+            .filter { it.zoneIdName.isNotBlank() && it.hasValidZone() }
+    }.getOrElse { Clocks.cities }
+}
 
-private fun Preferences.timeFormat(): String = this[Keys.TIME_FORMAT] ?: "HH:mm:ss"
+internal fun decodeSingleWidgetCitiesSafely(rawJson: String?): Map<Int, City> {
+    if (rawJson.isNullOrBlank()) return emptyMap()
+    return runCatching {
+        SettingsJson
+            .decodeFromString<Map<String, City>>(rawJson)
+            .mapNotNull { (key, value) ->
+                val id = key.toIntOrNull()
+                if (id != null && value.zoneIdName.isNotBlank() && value.hasValidZone()) id to value else null
+            }.toMap()
+    }.getOrDefault(emptyMap())
+}
+
+internal fun encodeSingleWidgetCities(map: Map<Int, City>): String =
+    SettingsJson.encodeToString(map.mapKeys { it.key.toString() })
+
+private fun Preferences.cities(): List<City> = decodeCitiesSafely(this[Keys.CITIES])
+
+private fun Preferences.timeFormat(): String =
+    this[Keys.TIME_FORMAT]?.takeIf { Clocks.isValidPattern(it) } ?: "HH:mm:ss"
 
 private fun Preferences.showFlags(): Boolean = this[Keys.SHOW_FLAGS] ?: true
 
@@ -53,19 +80,21 @@ private fun Preferences.themeMode(): ThemeMode = enumOrDefault(this[Keys.THEME_M
 
 private fun Preferences.pureBlack(): Boolean = this[Keys.PURE_BLACK] ?: false
 
-// accent — stored as an ARGB int (as a string); absent until the user picks one
 private fun Preferences.accent(): Color = this[Keys.ACCENT]?.toIntOrNull()?.let { Color(it) } ?: DefaultAccent
 
 private fun Preferences.widgetStyle(): WidgetStyle {
     val defaults = WidgetStyle()
     return WidgetStyle(
         backgroundColor = this[Keys.WIDGET_BG_COLOR]?.let { Color(it) } ?: defaults.backgroundColor,
-        backgroundAlpha = this[Keys.WIDGET_BG_ALPHA] ?: defaults.backgroundAlpha,
-        frost = this[Keys.WIDGET_FROST] ?: defaults.frost,
+        backgroundAlpha = (this[Keys.WIDGET_BG_ALPHA] ?: defaults.backgroundAlpha).coerceIn(0f, 1f),
+        frost = (this[Keys.WIDGET_FROST] ?: defaults.frost).coerceIn(0f, 1f),
         labelColor = enumOrDefault(this[Keys.WIDGET_LABEL_COLOR], defaults.labelColor),
         timeColor = enumOrDefault(this[Keys.WIDGET_TIME_COLOR], defaults.timeColor),
     )
 }
+
+private fun Preferences.singleWidgetCities(): Map<Int, City> =
+    decodeSingleWidgetCitiesSafely(this[Keys.SINGLE_WIDGET_CITIES])
 
 /** Everything the home-screen widget renders, decoded from a single DataStore snapshot. */
 data class WidgetState(
@@ -78,9 +107,19 @@ data class WidgetState(
     val style: WidgetStyle,
 )
 
+/** Everything a single-city compact widget renders for its assigned [appWidgetId]. */
+data class SingleCityWidgetState(
+    val city: City?,
+    val showFlags: Boolean,
+    val timeFormat: String,
+    val themeMode: ThemeMode,
+    val pureBlack: Boolean,
+    val accent: Color,
+    val style: WidgetStyle,
+)
+
 /**
- * Persisted app settings. Reads are exposed as [Flow]s (streams that re-emit on every
- * change); writes are `suspend` functions (async, must be called from a coroutine).
+ * Persisted app settings with atomic DataStore mutations to avoid stale-snapshot race conditions.
  */
 class SettingsRepository(
     context: Context,
@@ -91,18 +130,68 @@ class SettingsRepository(
 
     suspend fun setCities(cities: List<City>) {
         dataStore.edit { prefs ->
-            prefs[Keys.CITIES] = Json.encodeToString(cities)
+            prefs[Keys.CITIES] = SettingsJson.encodeToString(cities)
         }
     }
 
-    // time format — stored as a raw DateTimeFormatter pattern (preset or custom)
+    suspend fun addCity(city: City) {
+        dataStore.edit { prefs ->
+            val current = prefs.cities()
+            if (current.none { it.zoneIdName == city.zoneIdName }) {
+                prefs[Keys.CITIES] = SettingsJson.encodeToString(current + city)
+            }
+        }
+    }
+
+    /** Atomically removes a city by zoneId and returns its former (index, City) for Undo support. */
+    suspend fun removeCity(zoneIdName: String): Pair<Int, City>? {
+        var removed: Pair<Int, City>? = null
+        dataStore.edit { prefs ->
+            val current = prefs.cities()
+            val index = current.indexOfFirst { it.zoneIdName == zoneIdName }
+            if (index != -1) {
+                removed = index to current[index]
+                val updated = current.toMutableList().apply { removeAt(index) }
+                prefs[Keys.CITIES] = SettingsJson.encodeToString(updated)
+            }
+        }
+        return removed
+    }
+
+    /** Atomically re-inserts a city at [index] (clamped) when Undo is clicked. */
+    suspend fun insertCityAt(
+        index: Int,
+        city: City,
+    ) {
+        dataStore.edit { prefs ->
+            val current = prefs.cities()
+            if (current.none { it.zoneIdName == city.zoneIdName }) {
+                val safeIndex = index.coerceIn(0, current.size)
+                val updated = current.toMutableList().apply { add(safeIndex, city) }
+                prefs[Keys.CITIES] = SettingsJson.encodeToString(updated)
+            }
+        }
+    }
+
+    suspend fun renameCity(
+        zoneIdName: String,
+        label: String,
+    ) {
+        dataStore.edit { prefs ->
+            val current = prefs.cities()
+            val name = label.trim().ifEmpty { City.defaultLabel(zoneIdName) }
+            val updated = current.map { if (it.zoneIdName == zoneIdName) it.copy(label = name) else it }
+            prefs[Keys.CITIES] = SettingsJson.encodeToString(updated)
+        }
+    }
+
     val timeFormat: Flow<String> = dataStore.data.map { it.timeFormat() }
 
     suspend fun setTimeFormat(pattern: String) {
+        if (!Clocks.isValidPattern(pattern)) return
         dataStore.edit { prefs -> prefs[Keys.TIME_FORMAT] = pattern }
     }
 
-    // theme & ui
     val showFlags: Flow<Boolean> = dataStore.data.map { it.showFlags() }
 
     suspend fun setShowFlags(enabled: Boolean) {
@@ -115,7 +204,6 @@ class SettingsRepository(
         dataStore.edit { prefs -> prefs[Keys.THEME_MODE] = mode.name }
     }
 
-    /** Use true black instead of dark grey whenever the dark theme is active (AMOLED). */
     val pureBlack: Flow<Boolean> = dataStore.data.map { it.pureBlack() }
 
     suspend fun setPureBlack(enabled: Boolean) {
@@ -134,22 +222,51 @@ class SettingsRepository(
         dataStore.edit { prefs ->
             val bg = style.backgroundColor
             if (bg == null) prefs.remove(Keys.WIDGET_BG_COLOR) else prefs[Keys.WIDGET_BG_COLOR] = bg.toArgb()
-            prefs[Keys.WIDGET_BG_ALPHA] = style.backgroundAlpha
-            prefs[Keys.WIDGET_FROST] = style.frost
+            prefs[Keys.WIDGET_BG_ALPHA] = style.backgroundAlpha.coerceIn(0f, 1f)
+            prefs[Keys.WIDGET_FROST] = style.frost.coerceIn(0f, 1f)
             prefs[Keys.WIDGET_LABEL_COLOR] = style.labelColor.name
             prefs[Keys.WIDGET_TIME_COLOR] = style.timeColor.name
         }
     }
 
+    suspend fun setSingleWidgetCity(
+        appWidgetId: Int,
+        city: City,
+    ) {
+        dataStore.edit { prefs ->
+            val current = prefs.singleWidgetCities().toMutableMap()
+            current[appWidgetId] = city
+            prefs[Keys.SINGLE_WIDGET_CITIES] = encodeSingleWidgetCities(current)
+        }
+    }
+
+    suspend fun removeSingleWidgetCities(appWidgetIds: IntArray) {
+        if (appWidgetIds.isEmpty()) return
+        dataStore.edit { prefs ->
+            val current = prefs.singleWidgetCities().toMutableMap()
+            var changed = false
+            for (id in appWidgetIds) {
+                if (current.remove(id) != null) changed = true
+            }
+            if (changed) {
+                prefs[Keys.SINGLE_WIDGET_CITIES] = encodeSingleWidgetCities(current)
+            }
+        }
+    }
+
     /**
-     * Put every setting back to its default and give each city its original name.
-     * The cities themselves (and their order) are kept: they're the user's data, not a setting.
+     * Put every setting back to its default and give each city its default name.
+     * The cities themselves (and their order) and single-widget bindings are kept.
      */
     suspend fun resetToDefaults() {
         dataStore.edit { prefs ->
             val cities = prefs.cities().map { it.copy(label = City.defaultLabel(it.zoneIdName)) }
+            val singleWidgets = prefs.singleWidgetCities()
             prefs.clear()
-            prefs[Keys.CITIES] = Json.encodeToString(cities)
+            prefs[Keys.CITIES] = SettingsJson.encodeToString(cities)
+            if (singleWidgets.isNotEmpty()) {
+                prefs[Keys.SINGLE_WIDGET_CITIES] = encodeSingleWidgetCities(singleWidgets)
+            }
         }
     }
 
@@ -157,6 +274,25 @@ class SettingsRepository(
         dataStore.data.map { prefs ->
             WidgetState(
                 cities = prefs.cities(),
+                showFlags = prefs.showFlags(),
+                timeFormat = prefs.timeFormat(),
+                themeMode = prefs.themeMode(),
+                pureBlack = prefs.pureBlack(),
+                accent = prefs.accent(),
+                style = prefs.widgetStyle(),
+            )
+        }
+
+    fun singleWidgetState(appWidgetId: Int): Flow<SingleCityWidgetState> =
+        dataStore.data.map { prefs ->
+            val assigned = prefs.singleWidgetCities()[appWidgetId]
+            val syncedCity =
+                assigned?.let { target ->
+                    // If user renamed this zone in the main list, keep the single widget synced unless distinct
+                    prefs.cities().firstOrNull { it.zoneIdName == target.zoneIdName } ?: target
+                }
+            SingleCityWidgetState(
+                city = syncedCity,
                 showFlags = prefs.showFlags(),
                 timeFormat = prefs.timeFormat(),
                 themeMode = prefs.themeMode(),

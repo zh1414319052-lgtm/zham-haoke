@@ -15,111 +15,118 @@ class WorldClockViewModel(
 ) : AndroidViewModel(application) {
     private val repo = SettingsRepository(application)
 
-    val cities: StateFlow<List<City>> = repo.cities.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Clocks.cities)
+    val cities: StateFlow<List<City>> =
+        repo.cities.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Clocks.cities)
 
     val timeFormat: StateFlow<String> =
         repo.timeFormat.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "HH:mm:ss")
 
-    val showFlags: StateFlow<Boolean> = repo.showFlags.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
+    val showFlags: StateFlow<Boolean> =
+        repo.showFlags.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
 
     val themeMode: StateFlow<ThemeMode> =
         repo.themeMode.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ThemeMode.SYSTEM)
 
-    val pureBlack: StateFlow<Boolean> = repo.pureBlack.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+    val pureBlack: StateFlow<Boolean> =
+        repo.pureBlack.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
-    val accent: StateFlow<Color> = repo.accent.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DefaultAccent)
+    val accent: StateFlow<Color> =
+        repo.accent.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DefaultAccent)
 
     val widgetStyle: StateFlow<WidgetStyle> =
         repo.widgetStyle.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), WidgetStyle())
 
     fun addCity(city: City) =
         viewModelScope.launch {
-            val current = cities.value
-            if (current.none { it.zoneIdName == city.zoneIdName }) {
-                repo.setCities(current + city)
-                refreshWidget()
-            }
+            repo.addCity(city)
+            refreshWidgets()
         }
 
-    fun removeCity(city: City) =
-        viewModelScope.launch {
-            repo.setCities(cities.value.filterNot { it.zoneIdName == city.zoneIdName })
-            refreshWidget()
+    fun removeCity(
+        city: City,
+        onRemoved: (Int, City) -> Unit = { _, _ -> },
+    ) = viewModelScope.launch {
+        val removed = repo.removeCity(city.zoneIdName)
+        refreshWidgets()
+        if (removed != null) {
+            onRemoved(removed.first, removed.second)
         }
+    }
+
+    fun restoreCity(
+        index: Int,
+        city: City,
+    ) = viewModelScope.launch {
+        repo.insertCityAt(index, city)
+        refreshWidgets()
+    }
 
     /** Rename a city; a blank name restores the default derived from its zone id. */
     fun renameCity(
         city: City,
         label: String,
     ) = viewModelScope.launch {
-        val name = label.trim().ifEmpty { City.defaultLabel(city.zoneIdName) }
-        repo.setCities(cities.value.map { if (it.zoneIdName == city.zoneIdName) it.copy(label = name) else it })
-        refreshWidget()
-    }
-
-    fun moveCity(
-        from: Int,
-        to: Int,
-    ) = viewModelScope.launch {
-        val list = cities.value.toMutableList()
-        list.add(to, list.removeAt(from))
-        repo.setCities(list)
-        refreshWidget()
+        repo.renameCity(city.zoneIdName, label)
+        refreshWidgets()
     }
 
     fun saveOrder(reordered: List<City>) =
         viewModelScope.launch {
             repo.setCities(reordered)
-            refreshWidget()
+            refreshWidgets()
         }
 
     fun setTimeFormat(pattern: String) =
         viewModelScope.launch {
-            repo.setTimeFormat(pattern)
-            refreshWidget()
+            if (Clocks.isValidPattern(pattern)) {
+                repo.setTimeFormat(pattern)
+                refreshWidgets()
+            }
         }
 
     fun setShowFlags(enabled: Boolean) =
         viewModelScope.launch {
             repo.setShowFlags(enabled)
-            refreshWidget()
+            refreshWidgets()
         }
 
-    /** Re-render any placed widgets so settings changes show up without waiting for the refresh cycle. */
-    private suspend fun refreshWidget() {
-        WorldClockWidget().updateAll(getApplication<Application>())
+    /** Re-render all placed widgets so settings changes show up immediately. */
+    private suspend fun refreshWidgets() {
+        val app = getApplication<Application>()
+        runCatching { WorldClockWidget().updateAll(app) }
+        runCatching { SingleCityWidget().updateAll(app) }
     }
 
-    /** Reconcile placed widgets with the persisted state — call on app launch so any drift self-heals. */
-    fun syncWidget() = viewModelScope.launch { refreshWidget() }
+    /** Reconcile placed widgets with persisted state on launch. */
+    fun syncWidget() = viewModelScope.launch { refreshWidgets() }
 
     fun setThemeMode(mode: ThemeMode) =
         viewModelScope.launch {
             repo.setThemeMode(mode)
-            refreshWidget()
+            refreshWidgets()
         }
 
     fun setPureBlack(enabled: Boolean) =
         viewModelScope.launch {
             repo.setPureBlack(enabled)
-            refreshWidget()
+            refreshWidgets()
         }
 
     fun setAccent(color: Color) =
         viewModelScope.launch {
             repo.setAccent(color)
-            refreshWidget()
+            refreshWidgets()
         }
 
     fun restoreDefaults() =
         viewModelScope.launch {
             repo.resetToDefaults()
-            refreshWidget()
+            refreshWidgets()
         }
 
     fun setWidgetStyle(style: WidgetStyle) =
         viewModelScope.launch {
             repo.setWidgetStyle(style)
-            refreshWidget()
+            refreshWidgets()
         }
 }

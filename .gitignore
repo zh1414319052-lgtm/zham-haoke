@@ -28,5 +28,9 @@ PLAN.md
 zham-release.keystore
 *.keystore
 *.jks
+*.p12
+*.dpapi
+*.apk
+__pycache__/
 *.keystore.b64
 keystore.properties
