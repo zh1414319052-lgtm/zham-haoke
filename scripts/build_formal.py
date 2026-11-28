@@ -16,6 +16,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import string
 import subprocess
@@ -142,7 +143,13 @@ def main() -> int:
         if not apk_src.is_file():
             raise RuntimeError(f"Expected release APK not found: {apk_src}")
 
-        out_apk = repo_root.parent / "极简世界时钟_1.2.0-haoke.1_正式版.apk"
+        gradle_kts = (repo_root / "app" / "build.gradle.kts").read_text(encoding="utf-8")
+        m_ver = re.search(r'versionName\s*=\s*"([^"]+)"', gradle_kts)
+        if not m_ver:
+            raise RuntimeError("Could not parse versionName from app/build.gradle.kts")
+        version_name = m_ver.group(1)
+
+        out_apk = repo_root.parent / f"极简世界时钟_{version_name}_正式版.apk"
         shutil.copy2(apk_src, out_apk)
         digest = hashlib.sha256(out_apk.read_bytes()).hexdigest()
         print(f"FORMAL_APK={out_apk}")

@@ -14,8 +14,8 @@ android {
         applicationId = "io.github.haykh.zham.haoke"
         minSdk = 26 // API 26+ gives us java.time with no desugaring
         targetSdk = 35
-        versionCode = 10
-        versionName = "1.2.0-haoke.1"
+        versionCode = 11
+        versionName = "1.2.0-haoke.2"
     }
 
     buildFeatures {
